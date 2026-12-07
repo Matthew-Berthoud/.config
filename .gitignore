@@ -5,3 +5,6 @@ tags
 
 # gcloud stores credentails and stuff in ~/.config for some reason
 gcloud
+
+# raycast stores its node_modules in here for some reason...
+raycast
