@@ -29,41 +29,25 @@ alias wtf="npm -v && node -v && which npm && which node"
 alias ald="cd $WORK_REPOS/ATOMS/atoms-local-dev/lithium && docker desktop start && make down-v && git pull && make pull && make up && cd -"
 alias dif='open "https://gitlab.govcloud.blackcape.dev/atoms/development/applications/atoms-ui/-/compare/main...$(git branch --show-current)"'
 
-eval "$(pyenv init -)"
+# --no-rehash: shims are rebuilt on install; run `pyenv rehash` if one is missing
+eval "$(pyenv init - --no-rehash zsh)"
 
 source "$SCRIPTS/git-prompt.sh"
 PROMPT='
 %F{8}╭─%f %F{cyan}%*%f %F{blue}%1~%f$(__git_ps1)
 %F{8}╰─%f %# '
 
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
-# Ruby version manager
-eval "$(rbenv init - zsh)"
+# Ruby version manager (--no-rehash: shims are rebuilt on install; run `rbenv rehash` if one is missing)
+eval "$(rbenv init - --no-rehash zsh)"
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"                   # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion" # This loads nvm bash_completion
-
-autoload -U add-zsh-hook
-load-nvmrc() {
-  local nvmrc_path="$(nvm_find_nvmrc)"
-
-  if [ -n "$nvmrc_path" ]; then
-    local nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
-
-    if [ "$nvmrc_node_version" = "N/A" ]; then
-      nvm install
-    elif [ "$nvmrc_node_version" != "$(nvm version)" ]; then
-      nvm use
-    fi
-  elif [ "$(nvm version)" != "$(nvm version default)" ]; then
-    echo "Reverting to nvm default version"
-    nvm use default
-  fi
-}
-add-zsh-hook chpwd load-nvmrc
-load-nvmrc
+# Node version manager: reads .nvmrc / .node-version and switches on cd
+eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"
+# Override fnm's cd hook to auto-install missing versions (like the old nvm hook),
+# and run it once now since new shells/tmux panes often start inside a project.
+_fnm_autoload_hook() { fnm use --silent-if-unchanged --install-if-missing; }
+_fnm_autoload_hook
 
 # Docker auto-completions
 FPATH="$HOME/.docker/completions:$FPATH"
@@ -74,12 +58,7 @@ compinit
 export PATH="$HOME/.local/bin:$PATH"
 
 # avoid github api rate-limiting for bob (neovim version manager)
-export GITHUB_TOKEN=$(gh auth token)
-
-# ngrok auto-completions
-if command -v ngrok &>/dev/null; then
-  eval "$(ngrok completion)"
-fi
+bob() { GITHUB_TOKEN=$(gh auth token) command bob "$@"; }
 
 # increase max open file descriptors from 256 so that neovim doesn't complain
 ulimit -n 8192
