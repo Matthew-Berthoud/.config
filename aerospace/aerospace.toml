@@ -49,7 +49,7 @@ automatically-unhide-macos-hidden-apps = true
 # even when they are invisible.
 # This config version is only available since 'config-version = 2'
 # Fallback value (if you omit the key): persistent-workspaces = []
-persistent-workspaces = []
+persistent-workspaces = ['A'] # A for All
 
 # A callback that runs every time binding mode changes
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
@@ -231,9 +231,3 @@ on-mode-changed = []
 [[on-window-detected]]
     if.app-id = 'com.apple.dt.Xcode'
     run = 'move-node-to-workspace R'
-
-
-# A for All
-[[on-window-detected]]
-    if = 'true'
-    run =  'move-node-to-workspace A'
